@@ -3,10 +3,14 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "daily"
-    rebase-strategy: "disabled"
+      interval: "weekly"
+    groups:
+      npm:
+        patterns: ["*"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
-    rebase-strategy: "disabled"
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]

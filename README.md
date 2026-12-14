@@ -33,11 +33,22 @@ Prebid.js 所支援的 bidder 多數是以美金計價，然而：
 
 ## 資料與更新週期
 
-目前本份資料包含了美元轉新台幣的匯率資料，每日透過 [GitHub Actions](https://github.com/features/actions) 自動更新，並放在 [jsDeliver](https://www.jsdelivr.com) 上。
+目前本份資料包含了美元、日圓轉新台幣的匯率資料（臺灣銀行即期買入匯率），每日透過 [GitHub Actions](https://github.com/features/actions) 自動更新，並放在 [jsDelivr](https://www.jsdelivr.com) 上。
 
 ## 資料來源
 
 [台灣銀行牌告匯率](https://rate.bot.com.tw/xrt?Lang=zh-TW)
+
+## 開發
+
+需要 Node.js 26 以上（直接執行 TypeScript）。臺灣銀行網站有瀏覽器驗證機制，因此透過 [Playwright](https://playwright.dev) 以 headless Chromium 取得資料，單次執行約需 30–60 秒。
+
+```sh
+npm ci
+npx playwright install chromium
+npm run typecheck
+npm run build   # 更新 docs/latest.json
+```
 
 ## 授權
 

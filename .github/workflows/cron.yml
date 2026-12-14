@@ -1,19 +1,47 @@
 name: Daily build
 on:
   schedule:
-    - cron: 0 0 * * *
+    # 02:00 UTC = 10:00 Asia/Taipei, after Bank of Taiwan posts the day's rates.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version-file: '.tool-versions'
-    - name: yarn install then build
-      run: |
-        yarn install --immutable
-        yarn build
-    - uses: mikeal/publish-to-github-action@master
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Verify rates were refreshed today
+        run: |
+          today=$(TZ=Asia/Taipei date +%F)
+          node -e '
+            const d = JSON.parse(require("fs").readFileSync("docs/latest.json", "utf8"));
+            if (d.dataAsOf !== process.argv[1]) throw new Error(`dataAsOf is ${d.dataAsOf}, expected ${process.argv[1]}`);
+            for (const [ccy, v] of Object.entries(d.conversions))
+              if (typeof v.TWD !== "number" || !(v.TWD > 0)) throw new Error(`bad rate for ${ccy}: ${v.TWD}`);
+          ' "$today"
+      - name: Commit updated rates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/latest.json
+          if git diff --cached --quiet; then
+            echo "Rates unchanged; nothing to commit."
+          else
+            git commit -m "Automated publish: $(date -u)"
+            git push
+          fi

@@ -1,16 +1,19 @@
 {
-  "dependencies": {
-    "@types/node": "^16.1",
-    "@types/request-promise": "^4.1.51",
-    "request": "^2.88.2",
-    "request-promise": "^4.2.6",
-    "ts-node": "^10.9.2",
-    "typescript": "^3.9.10"
-  },
+  "name": "prebid-currencies-for-twd",
+  "private": true,
+  "type": "module",
   "engines": {
-    "node": "16"
+    "node": ">=26"
   },
   "scripts": {
-    "build": "ts-node index.ts"
+    "build": "node index.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
